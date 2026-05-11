@@ -1,0 +1,42 @@
+<section class="assignment-home page-width">
+  <div class="assignment-home__panel">
+    <p class="eyebrow">Demo Store</p>
+    <h1>{{ section.settings.heading }}</h1>
+    <p>{{ section.settings.body }}</p>
+    <a class="assignment-home__button" href="{{ section.settings.collection_url }}">
+      {{ section.settings.button_label }}
+    </a>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Assignment home",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shopify Developer Assignment"
+    },
+    {
+      "type": "textarea",
+      "id": "body",
+      "label": "Body",
+      "default": "Open the collection page below to review featured-first sorting, infinite scroll, and duplicate prevention."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Open Assignment Collection"
+    },
+    {
+      "type": "text",
+      "id": "collection_url",
+      "label": "Collection URL",
+      "default": "/collections/all"
+    }
+  ]
+}
+{% endschema %}

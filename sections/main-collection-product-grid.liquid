@@ -1,0 +1,140 @@
+{%- liquid
+  assign per_page = section.settings.products_per_page
+  assign featured_tag = section.settings.featured_tag | strip
+  assign current_sort = collection.sort_by | default: collection.default_sort_by
+  assign featured_limit = section.settings.featured_limit
+-%}
+
+{%- paginate collection.products by per_page -%}
+  <section
+    class="collection-shell"
+    data-featured-collection-root
+    data-section-id="{{ section.id }}"
+    data-collection-handle="{{ collection.handle }}"
+    data-per-page="{{ per_page }}"
+    data-featured-tag="{{ featured_tag }}"
+    data-featured-limit="{{ featured_limit }}"
+    data-default-sort="{{ collection.default_sort_by }}"
+    data-next-page="{% if paginate.next %}{{ paginate.next.url | escape }}{% endif %}"
+    data-base-url="{{ collection.url }}"
+  >
+    <header class="collection-header page-width">
+      <div>
+        <p class="eyebrow">Shopify Developer Assignment</p>
+        <h1>{{ collection.title }}</h1>
+        {%- if collection.description != blank -%}
+          <div class="collection-description rte">{{ collection.description }}</div>
+        {%- endif -%}
+      </div>
+
+      <div class="collection-toolbar">
+        {%- if collection.filters.size > 0 -%}
+          <form class="collection-filters" id="CollectionFiltersForm" action="{{ collection.url }}" method="get">
+            {%- for filter in collection.filters -%}
+              <details class="filter-group">
+                <summary>{{ filter.label }}</summary>
+                <div class="filter-values">
+                  {%- for value in filter.values -%}
+                    <label>
+                      <input
+                        type="checkbox"
+                        name="{{ value.param_name }}"
+                        value="{{ value.value }}"
+                        {% if value.active %}checked{% endif %}
+                      >
+                      <span>{{ value.label }} ({{ value.count }})</span>
+                    </label>
+                  {%- endfor -%}
+                </div>
+              </details>
+            {%- endfor -%}
+            <button type="submit">Apply filters</button>
+          </form>
+        {%- endif -%}
+
+        <form class="collection-sort" id="CollectionSortForm" action="{{ collection.url }}" method="get">
+          {%- for filter in collection.filters -%}
+            {%- for value in filter.active_values -%}
+              <input type="hidden" name="{{ value.param_name }}" value="{{ value.value }}">
+            {%- endfor -%}
+          {%- endfor -%}
+
+          <label for="SortBy">Sort by</label>
+          <select id="SortBy" name="sort_by" onchange="this.form.submit()">
+            {%- for option in collection.sort_options -%}
+              <option value="{{ option.value }}" {% if option.value == current_sort %}selected{% endif %}>
+                {{ option.name }}
+              </option>
+            {%- endfor -%}
+          </select>
+        </form>
+      </div>
+    </header>
+
+    <div class="page-width">
+      <div
+        class="collection-grid"
+        data-featured-products
+        data-product-list
+      >
+        {%- for product in collection.products -%}
+          {%- render 'product-card',
+            product: product,
+            featured_tag: featured_tag
+          -%}
+        {%- endfor -%}
+      </div>
+
+      <div class="collection-status" data-collection-status aria-live="polite"></div>
+
+      <div
+        class="collection-pagination"
+        data-pagination-anchor
+        {% unless paginate.next %}hidden{% endunless %}
+      >
+        <a
+          href="{% if paginate.next %}{{ paginate.next.url }}{% else %}#{% endif %}"
+          class="load-more-button"
+          data-load-more
+          data-next-link
+          {% unless paginate.next %}hidden{% endunless %}
+        >
+          Load more
+        </a>
+      </div>
+    </div>
+
+    <template data-loading-template>
+      <div class="collection-status collection-status--loading">Loading more products...</div>
+    </template>
+  </section>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Main collection product grid",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "min": 20,
+      "max": 40,
+      "step": 4,
+      "default": 20
+    },
+    {
+      "type": "text",
+      "id": "featured_tag",
+      "label": "Featured tag",
+      "default": "featured"
+    },
+    {
+      "type": "number",
+      "id": "featured_limit",
+      "label": "Expected featured product count",
+      "default": 15
+    }
+  ]
+}
+{% endschema %}

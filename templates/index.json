@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "main": {
+      "type": "assignment-home",
+      "settings": {
+        "heading": "Shopify Developer Assignment",
+        "body": "Open the collection page below to review featured-first sorting, infinite scroll, and duplicate prevention.",
+        "button_label": "Open Assignment Collection",
+        "collection_url": "/collections/all"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

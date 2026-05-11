@@ -1,0 +1,48 @@
+{%- liquid
+  assign normalized_tag = featured_tag | downcase
+  assign is_featured = false
+
+  for tag in product.tags
+    assign downcased_tag = tag | downcase
+    if downcased_tag == normalized_tag
+      assign is_featured = true
+      break
+    endif
+  endfor
+-%}
+
+<article
+  class="product-card{% if is_featured %} product-card--featured{% endif %}"
+  data-product-card
+  data-product-id="{{ product.id }}"
+  data-product-handle="{{ product.handle }}"
+  data-featured="{{ is_featured }}"
+>
+  <a href="{{ product.url }}" class="product-card__media">
+    {%- if product.featured_image -%}
+      {{
+        product.featured_image
+        | image_url: width: 720
+        | image_tag:
+          loading: 'lazy',
+          widths: '240, 360, 540, 720',
+          class: 'product-card__image',
+          alt: product.featured_image.alt | escape
+      }}
+    {%- else -%}
+      <div class="product-card__placeholder">No image</div>
+    {%- endif -%}
+  </a>
+
+  <div class="product-card__content">
+    {%- if is_featured -%}
+      <p class="product-card__badge">Featured</p>
+    {%- endif -%}
+
+    <h2 class="product-card__title">
+      <a href="{{ product.url }}">{{ product.title }}</a>
+    </h2>
+
+    <p class="product-card__price">{{ product.price | money }}</p>
+  </div>
+</article>
